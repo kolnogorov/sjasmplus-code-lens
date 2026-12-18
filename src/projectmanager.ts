@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
 import * as fs from 'fs';
 import * as path from 'path';
-import {Project, ProjectOptions} from './sjasm/project';
+import {fileKey, Project, ProjectOptions} from './sjasm/project';
 import {LanguageId} from './languageId';
 import {PackageInfo} from './packageinfo';
 
@@ -183,9 +183,9 @@ export class ProjectManager implements vscode.Disposable {
 		const exclude = settings.get<string>('excludeFiles') || undefined;
 		const glob = LanguageId.getGlobalIncludeForLanguageId(SOURCE_LANGUAGE);
 		const uris = await vscode.workspace.findFiles(new vscode.RelativePattern(folder, glob), exclude);
-		const openDocs = new Map(vscode.workspace.textDocuments.map(d => [d.uri.toString(), d]));
+		const openDocs = new Map(vscode.workspace.textDocuments.filter(d => d.uri.scheme === 'file').map(d => [fileKey(d.uri.fsPath), d]));
 		await Promise.all(uris.map(async uri => {
-			const doc = openDocs.get(uri.toString());
+			const doc = openDocs.get(fileKey(uri.fsPath));
 			if (doc && doc.languageId === SOURCE_LANGUAGE) {
 				project.setFile(uri.fsPath, doc.getText());
 				return;
@@ -221,7 +221,8 @@ export class ProjectManager implements vscode.Disposable {
 
 	protected readFileSync(filePath: string): string | undefined {
 		// An open document has precedence (may be unsaved)
-		const doc = vscode.workspace.textDocuments.find(d => d.uri.fsPath === filePath);
+		const key = fileKey(filePath);
+		const doc = vscode.workspace.textDocuments.find(d => d.uri.scheme === 'file' && fileKey(d.uri.fsPath) === key);
 		if (doc)
 			return doc.getText();
 		try {
@@ -268,7 +269,8 @@ export class ProjectManager implements vscode.Disposable {
 
 	protected fileChangedOnDisk(uri: vscode.Uri) {
 		// The open document is authoritative
-		if (vscode.workspace.textDocuments.some(d => d.uri.toString() === uri.toString()))
+		const key = fileKey(uri.fsPath);
+		if (vscode.workspace.textDocuments.some(d => d.uri.scheme === 'file' && fileKey(d.uri.fsPath) === key))
 			return;
 		for (const fp of this.folders.values()) {
 			if (fp.project.hasFile(uri.fsPath)) {

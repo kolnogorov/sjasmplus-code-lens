@@ -9,6 +9,7 @@
  * every reference is recorded with its lookup context. Afterwards the
  * references are resolved against the definitions.
  */
+import * as fs from 'fs';
 import * as path from 'path';
 import {Token, TokenKind} from './lexer';
 import {FileOperand, getFileOperand, LabelField, ParsedLine, ParsedText, parseText, Statement} from './parser';
@@ -228,9 +229,19 @@ const fileKeys = new Map<string, string>();
 export function fileKey(filePath: string): string {
 	let key = fileKeys.get(filePath);
 	if (key === undefined) {
-		const p = path.resolve(filePath);
+		let p = path.resolve(filePath);
+		let cache = true;
+		if (process.platform === 'darwin') {
+			try {
+				p = fs.realpathSync.native(p);
+			}
+			catch {
+				cache = false;
+			}
+		}
 		key = process.platform === 'win32' ? p.toLowerCase() : p;
-		fileKeys.set(filePath, key);
+		if (cache)
+			fileKeys.set(filePath, key);
 	}
 	return key;
 }

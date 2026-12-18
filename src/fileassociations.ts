@@ -78,6 +78,11 @@ export function globExtensions(pattern: string): string[] | undefined {
 }
 
 
+export function caseInsensitiveExtensionGlob(extension: string): string {
+	return extension.replace(/[a-zA-Z]/g, ch => `[${ch.toLowerCase()}${ch.toUpperCase()}]`);
+}
+
+
 /**
  * The entry of "files.associations" that decides the language of files with the extension.
  * As in VS Code, the longest matching glob wins (the order does not matter), so

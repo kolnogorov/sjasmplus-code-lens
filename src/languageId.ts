@@ -2,7 +2,7 @@ import {strict as assert} from 'assert';
 import * as vscode from 'vscode';
 import {FuncCache} from './funccache';
 import {PackageInfo} from './packageinfo';
-import {Associations, associationFor, globExtensions} from './fileassociations';
+import {Associations, associationFor, caseInsensitiveExtensionGlob, globExtensions} from './fileassociations';
 
 /**
  * The known language IDs.
@@ -67,7 +67,7 @@ export class LanguageId {
 		});
 
 		// Create glob string
-		const glob = '**/*.{' + exts.map(ext => ext.substring(1)).join(',') + '}';
-		return glob;    // E.g. "**/*.{asm,inc,s}"
+		const glob = '**/*.{' + exts.map(ext => caseInsensitiveExtensionGlob(ext.substring(1))).join(',') + '}';
+		return glob;    // E.g. "**/*.{[aA][sS][mM],[iI][nN][cC],[sS]}"
 	}
 }

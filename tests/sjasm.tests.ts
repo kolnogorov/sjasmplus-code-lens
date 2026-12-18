@@ -1,5 +1,6 @@
 import * as assert from 'assert';
 import * as fs from 'fs';
+import * as os from 'os';
 import * as path from 'path';
 import {scanLine, TokenKind} from '../src/sjasm/lexer';
 import {parseLine, parseText} from '../src/sjasm/parser';
@@ -837,6 +838,42 @@ suite('sjasm project', () => {
 		// Without any program everything is reported
 		const q = makeProject({'a.asm': '    call missing_a'});
 		assert.deepEqual(q.getReportableUnresolved().map(r => r.written), ['missing_a']);
+	});
+
+	test('INCLUDE casing on a case-insensitive file system', function() {
+		const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sjasmplus-case-'));
+		try {
+			const sharedDir = path.join(dir, 'Shared');
+			fs.mkdirSync(sharedDir);
+			const includeFile = path.join(sharedDir, 'Defs.INC');
+			const writtenInclude = path.join(dir, 'shared', 'defs.inc');
+			fs.writeFileSync(includeFile, 'VALUE EQU 1\n');
+			if (!fs.existsSync(writtenInclude))
+				this.skip();
+			const mainFile = path.join(dir, 'Main.ASM');
+			const project = new Project({
+				includePaths: [dir],
+				readFile: file => {
+					try {
+						return fs.readFileSync(file, 'utf8');
+					}
+					catch {
+						return undefined;
+					}
+				}
+			});
+			project.setFile(mainFile, '    DEVICE ZXSPECTRUM48\n    include \'shared/defs.inc\'\n    ld a,VALUE\n');
+			project.setFile(includeFile, 'VALUE EQU 1\n');
+			project.update();
+			const defs = project.getDefinitions('L:VALUE');
+			const actual = defs.find(d => fs.realpathSync.native(d.file) === fs.realpathSync.native(includeFile));
+			assert.ok(actual, 'definition at the real include path');
+			assert.equal(defs.length, 1, defs.map(d => d.file).join('\n'));
+			assert.equal(project.getReferencesToDefinition(actual!).length, 1);
+		}
+		finally {
+			fs.rmSync(dir, {recursive: true, force: true});
+		}
 	});
 
 	test('update after change', () => {
