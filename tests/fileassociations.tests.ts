@@ -1,5 +1,5 @@
 import * as assert from 'assert';
-import {associationFor, findCompetingLanguages, findConflictingAssociations, fixAssociations, globExtensions} from '../src/fileassociations';
+import {associationFor, caseInsensitiveExtensionGlob, findCompetingLanguages, findConflictingAssociations, fixAssociations, globExtensions} from '../src/fileassociations';
 
 
 suite('file associations', () => {
@@ -19,6 +19,13 @@ suite('file associations', () => {
 		assert.equal(globExtensions('main.asm'), undefined);
 		assert.equal(globExtensions('*.{}'), undefined);
 		assert.equal(globExtensions('*.{a,{b}}'), undefined);
+	});
+
+	test('case-insensitive extension glob', () => {
+		assert.equal(caseInsensitiveExtensionGlob('asm'), '[aA][sS][mM]');
+		assert.equal(caseInsensitiveExtensionGlob('a80'), '[aA]80');
+		assert.equal(caseInsensitiveExtensionGlob('z80'), '[zZ]80');
+		assert.equal(caseInsensitiveExtensionGlob('inc'), '[iI][nN][cC]');
 	});
 
 	test('the longest glob decides, as in VS Code', () => {

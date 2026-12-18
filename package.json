@@ -1,7 +1,7 @@
 {
     "name": "sjasmplus-code-lens",
     "displayName": "sjasmplus Code Lens",
-    "version": "0.1.11",
+    "version": "0.1.12",
     "publisher": "kolnogorov",
     "description": "Code lens, references, go to definition, rename, outline and hover for Z80 assembly written for sjasmplus.",
     "author": {
@@ -35,7 +35,10 @@
     ],
     "preview": true,
     "activationEvents": [
-        "workspaceContains:**/*.{asm,a80,z80,inc}",
+        "workspaceContains:**/*.[aA][sS][mM]",
+        "workspaceContains:**/*.[aA]80",
+        "workspaceContains:**/*.[zZ]80",
+        "workspaceContains:**/*.[iI][nN][cC]",
         "onLanguage:asm-collection",
         "onLanguage:z80-macroasm",
         "onLanguage:z80-asm",

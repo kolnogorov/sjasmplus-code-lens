@@ -1,0 +1,1 @@
+uppercase_extension_label:	nop

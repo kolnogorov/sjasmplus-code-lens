@@ -116,6 +116,11 @@ suite('sjasmplus Code Lens in VS Code', () => {
 		assert.deepEqual(symbols.map(s => s.name).sort(), ['util.clear', 'util.clear.fast']);
 	});
 
+	test('workspace symbols include files with uppercase extensions', async () => {
+		const symbols: vscode.SymbolInformation[] = await vscode.commands.executeCommand('vscode.executeWorkspaceSymbolProvider', 'uppercase_extension');
+		assert.deepEqual(symbols.map(s => s.name), ['uppercase_extension_label']);
+	});
+
 	test('completion of local labels', async () => {
 		const list: vscode.CompletionList = await vscode.commands.executeCommand('vscode.executeCompletionItemProvider', mainUri, pos(main, 'jr .loop', 5));
 		const labels = list.items.map(i => typeof i.label === 'string' ? i.label : i.label.label);

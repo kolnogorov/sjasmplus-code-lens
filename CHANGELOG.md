@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.12
+- macOS: an `INCLUDE` whose letter case differs from the file on disk no longer indexes that file twice. Both paths open the same file on a case-insensitive file system, but after 0.1.11 the two entries became separate assemblies: Go to Definition did not connect the program with definitions in the file, and reference counts above them were wrong.
+- Files with uppercase or mixed-case extensions (`.ASM`, `.INC`, ...) are indexed and activate the extension. VS Code glob matching is case-sensitive even though language associations are not.
+
 ## 0.1.11
 - Go to Definition (F12 or Ctrl+click) follows the current program and its `INCLUDE` files. A label in `intro.asm` can now have the same name as one in `intro_198.asm` without opening a list of definitions from both versions. From a shared include, F12 shows the distinct targets reachable in the programs that include it.
 - Reference counts, Find All References, Find Labels with no Reference and hover use the same assembly context.
